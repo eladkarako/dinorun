@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="offline">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Dino Runner — Chrome's offline game, set free</title>
+    <meta
+      name="description"
+      content="The Chrome offline Dino game, ripped out of the No Internet page into a standalone HTML page with external sprites and sounds."
+    />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/page.js" defer></script>
+    <script src="js/game.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="eyebrow">Chrome offline runner · Phase 1</p>
+        <h1>Dino Runner</h1>
+        <p class="lede">
+          The little game hiding behind Chrome's “No internet” page, set free as a normal web
+          page. No error screen, no base64 blobs — just plain HTML, CSS, JS, PNG and Ogg files.
+        </p>
+      </header>
+
+      <section class="game-card" id="game-card" data-state="idle" aria-label="Dino game">
+        <div class="game-topbar">
+          <p class="prompt" id="status-text" aria-live="polite">
+            Press <kbd>Space</kbd> to play
+          </p>
+          <p class="tag"><span class="dot" aria-hidden="true"></span>local · offline</p>
+        </div>
+
+        <div class="game-stage">
+          <!-- Runner.initializeInstance() mounts the canvas inside this element. -->
+          <div class="interstitial-wrapper" id="game"></div>
+        </div>
+
+        <ul class="legend" aria-label="Controls">
+          <li><kbd>Space</kbd><kbd>↑</kbd><span>Jump</span></li>
+          <li><kbd>↓</kbd><span>Duck / drop faster</span></li>
+          <li><kbd>Enter</kbd><span>Restart after a crash</span></li>
+          <li><span class="mouse">Click</span><span>Restart after a crash</span></li>
+        </ul>
+      </section>
+
+      <footer class="page-footer">
+        <p>
+          Extracted from <code>original.html</code> by <code>tools/rip-phase1.mjs</code>. Game
+          logic © The Chromium Authors, BSD-3-Clause. High score is saved in this browser.
+        </p>
+        <p><a href="../phase2/index.html">Next: the 3D remake →</a></p>
+      </footer>
+    </main>
+
+    <!-- Sprite sheets the runner draws from (hidden; decoded into real PNG files). -->
+    <div id="offline-resources" hidden>
+      <img id="offline-resources-1x" src="assets/offline-sprite-1x.png" alt="" />
+      <img id="offline-resources-2x" src="assets/offline-sprite-2x.png" alt="" />
+    </div>
+  </body>
+</html>

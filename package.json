@@ -1,0 +1,24 @@
+{
+  "name": "dinogame",
+  "version": "26.12.30",
+  "private": true,
+  "description": "Chrome's offline Dino game ripped out into a standalone page (phase 1), rebuilt as an accessible 2D game (phase 1.5), and rebuilt as a 3D runner with Three.js (phase 2).",
+  "type": "module",
+  "scripts": {
+    "rip": "node tools/rip-phase1.mjs",
+    "build": "node tools/build-phase2.mjs",
+    "build:1.5": "node tools/build-phase1-5.mjs",
+    "build:all": "node tools/build-phase1-5.mjs && node tools/build-phase2.mjs",
+    "watch": "node tools/build-phase2.mjs --watch",
+    "test": "node tools/test-phase1.mjs && node tools/test-phase1-5.mjs && node tools/test-phase2.mjs && node tools/test-phase2-a11y.mjs && node tools/test-portal.mjs",
+    "test:portal": "node tools/test-portal.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "three": "^0.188.0"
+  }
+}

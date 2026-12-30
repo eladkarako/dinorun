@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-contrast="normal" data-colorblind="false" data-reduced-motion="false" data-reduce-flash="false" data-text-size="normal" data-buttons="auto" data-night="0">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Dino Run 3D - the Chrome dino in Three.js</title>
+    <meta
+      name="description"
+      content="A 3D remake of Chrome's offline T-Rex runner: dodge cacti and pterodactyls across three roads in three over-the-shoulder camera views. Built with Three.js, with remappable keys, audio cues, live announcements, practice mode, high contrast, large text and reduced motion."
+    />
+    <meta name="theme-color" content="#f4f2ec" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <button type="button" class="skip-link" id="skip-link">Skip to the game</button>
+
+    <main id="main">
+      <h1 class="sr-only" id="game-heading">Dino Run 3D</h1>
+      <p class="sr-only" id="game-instructions">
+        Dino Run 3D game area. The dino runs forward by itself on three desert roads. Press Space,
+        Up Arrow or W to jump and to start. Press A or Left Arrow and D or Right Arrow to move one
+        road left or right. Press S or Down Arrow to duck, or to drop faster while in the air. Press
+        C to change the camera view, or 1, 2 and 3 to pick Close, Chase or High directly. Press P or
+        Escape to pause and resume, M to mute sound, V to hear what is on the road ahead, and Enter
+        to restart after a crash. Open Options to change the speed, duck behaviour, practice mode,
+        key bindings, volume, obstacle audio cues, spoken milestones, contrast, colour-blind
+        palette, text size and motion. Game events are announced in live regions.
+      </p>
+
+      <div id="app" data-state="title" data-night="0">
+        <canvas
+          id="game-canvas"
+          tabindex="0"
+          role="application"
+          aria-roledescription="game"
+          aria-label="Dino Run 3D game"
+          aria-describedby="game-instructions"
+          aria-keyshortcuts="Space ArrowUp W ArrowLeft A ArrowRight D ArrowDown S C P Escape Enter M V 1 2 3"
+        >
+          Dino Run 3D game view. Enable JavaScript and WebGL to play.
+        </canvas>
+        <canvas id="hud-canvas" aria-hidden="true"></canvas>
+        <div id="vignette" aria-hidden="true"></div>
+
+        <div id="game-toolbar" role="group" aria-label="Game menu">
+          <button type="button" class="tool-btn" id="btn-pause" disabled>Pause</button>
+          <button type="button" class="tool-btn" id="btn-camera" aria-label="Change camera view">Camera</button>
+          <button type="button" class="tool-btn" id="btn-mute" aria-pressed="false" aria-label="Mute sound">
+            Sound
+          </button>
+          <button
+            type="button"
+            class="tool-btn"
+            id="btn-options"
+            aria-haspopup="dialog"
+            aria-controls="settings-dialog"
+          >
+            Options
+          </button>
+        </div>
+
+        <div id="touch-controls" role="group" aria-label="Touch controls">
+          <button type="button" data-action="camera" aria-label="CAM: change camera view">CAM</button>
+          <button type="button" data-action="duck" aria-label="DUCK: duck (hold)">DUCK</button>
+          <button type="button" data-action="pause" aria-label="II: pause" aria-pressed="false">II</button>
+          <button type="button" data-action="mute" aria-label="SND: mute sound" aria-pressed="false">SND</button>
+        </div>
+
+        <a id="portal-link" href="../index.html" title="Choose a Dino game version">ALL PHASES</a>
+        <a id="back-link" href="../phase1/index.html" title="Play the original 2D Chrome dino">
+          2D VERSION
+        </a>
+
+        <div id="loading" role="status">LOADING...</div>
+
+        <div id="webgl-error" hidden>
+          <h2>WebGL is not available</h2>
+          <p>Dino Run 3D needs a browser with WebGL enabled (Chrome, Edge, Firefox or Safari).</p>
+          <p class="detail" data-detail></p>
+          <p><a href="../phase1/index.html">Play the 2D version instead</a></p>
+        </div>
+      </div>
+
+      <!-- Live regions: the canvas HUD is not exposed to assistive technology. -->
+      <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
+      <div class="sr-only" id="sr-alert" role="alert" aria-atomic="true"></div>
+    </main>
+
+    <footer class="sr-only" id="page-footer">
+      <p>
+        Dino Run 3D, Phase 2 of the Chrome Dino project. Original game, art and sounds by the
+        Chromium authors. 3D remake built with Three.js. Settings and high score stay in this
+        browser.
+      </p>
+    </footer>
+
+    <dialog
+      id="settings-dialog"
+      class="settings-dialog"
+      aria-labelledby="settings-title"
+      aria-describedby="settings-desc"
+    >
+      <form method="dialog" id="settings-form" class="settings-form">
+        <header class="dialog-header">
+          <h2 id="settings-title">Options</h2>
+          <p id="settings-desc">Changes apply immediately and are saved in this browser.</p>
+        </header>
+
+        <div class="settings-body">
+          <fieldset>
+            <legend>Gameplay &amp; assists</legend>
+            <div class="field">
+              <label for="set-speed">Game speed</label>
+              <select id="set-speed">
+                <option value="gentle">Gentle — slowest, widest gaps between obstacles</option>
+                <option value="slow">Slow — relaxed speed and wider gaps</option>
+                <option value="normal">Normal — original Dino Run 3D speed</option>
+                <option value="fast">Fast — faster and tighter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-duck">Duck key behaviour</label>
+              <select id="set-duck">
+                <option value="hold">Hold to duck, release to stand</option>
+                <option value="toggle">Press once to duck, press again to stand</option>
+              </select>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="set-practice" />
+              <span>Practice mode — obstacles are harmless and the run never ends</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-autopause" />
+              <span>Pause automatically when the window loses focus</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-autoresume" />
+              <span>
+                Resume automatically when the window regains focus (off: stay paused until you
+                resume)
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Display &amp; motion</legend>
+            <label class="check">
+              <input type="checkbox" id="set-reduced-motion" />
+              <span>
+                Reduce motion — no camera bob, glide, tilt, shake, dust or particle bursts
+              </span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-contrast" />
+              <span>High contrast colours and thicker borders</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-colorblind" />
+              <span>Colour-blind friendly palette — blue and amber instead of green and red</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-reduce-flash" />
+              <span>
+                Reduce flashing — steady daylight (no night cycle), no blinking prompts or flashing
+                badges
+              </span>
+            </label>
+            <div class="field">
+              <label for="set-text-size">HUD text size</label>
+              <select id="set-text-size">
+                <option value="normal">Normal</option>
+                <option value="large">Large</option>
+                <option value="xlarge">Extra large</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Sound &amp; announcements</legend>
+            <div class="field field-inline">
+              <label for="set-volume">Volume</label>
+              <input type="range" id="set-volume" min="0" max="100" step="5" value="70" />
+              <output for="set-volume" id="volume-output">70%</output>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="set-milestones" />
+              <span>Announce the score in the live region every 100 points</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-cues" />
+              <span>
+                Obstacle audio cues — a high tone means jump, a low tone means duck, panned left or
+                right by the road; high harmless pterodactyls stay silent
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Buttons &amp; keys</legend>
+            <div class="field">
+              <label for="set-buttons">On-screen touch buttons</label>
+              <select id="set-buttons">
+                <option value="auto">Auto — show on touch screens only</option>
+                <option value="always">Always show</option>
+                <option value="off">Hide</option>
+              </select>
+            </div>
+
+            <div class="keymap" role="group" aria-labelledby="keymap-title">
+              <h3 id="keymap-title">Keyboard shortcuts</h3>
+              <p class="hint" id="keymap-hint">
+                Choose Change, then press the new key. Escape or Tab cancels. If the key is already
+                in use, the two actions swap keys. Keys 1, 2 and 3 always select a camera directly.
+              </p>
+              <ul class="keymap-list">
+                <li>
+                  <span class="keymap-label">Jump / start</span>
+                  <span class="keys" id="binding-jump"></span>
+                  <button type="button" class="btn-small" data-remap="jump" aria-describedby="keymap-hint">
+                    Change jump key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Duck / fast-fall</span>
+                  <span class="keys" id="binding-duck"></span>
+                  <button type="button" class="btn-small" data-remap="duck" aria-describedby="keymap-hint">
+                    Change duck key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Move one road left</span>
+                  <span class="keys" id="binding-left"></span>
+                  <button type="button" class="btn-small" data-remap="left" aria-describedby="keymap-hint">
+                    Change left key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Move one road right</span>
+                  <span class="keys" id="binding-right"></span>
+                  <button type="button" class="btn-small" data-remap="right" aria-describedby="keymap-hint">
+                    Change right key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Change camera view</span>
+                  <span class="keys" id="binding-camera"></span>
+                  <button type="button" class="btn-small" data-remap="camera" aria-describedby="keymap-hint">
+                    Change camera key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Pause / resume</span>
+                  <span class="keys" id="binding-pause"></span>
+                  <button type="button" class="btn-small" data-remap="pause" aria-describedby="keymap-hint">
+                    Change pause key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Start / restart</span>
+                  <span class="keys" id="binding-restart"></span>
+                  <button type="button" class="btn-small" data-remap="restart" aria-describedby="keymap-hint">
+                    Change restart key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Mute / unmute sound</span>
+                  <span class="keys" id="binding-mute"></span>
+                  <button type="button" class="btn-small" data-remap="mute" aria-describedby="keymap-hint">
+                    Change mute key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Describe the road ahead</span>
+                  <span class="keys" id="binding-describe"></span>
+                  <button type="button" class="btn-small" data-remap="describe" aria-describedby="keymap-hint">
+                    Change describe key
+                  </button>
+                </li>
+              </ul>
+              <button type="button" class="btn-small" id="reset-keys">Reset keys to defaults</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <footer class="dialog-footer">
+          <button type="button" class="btn-quiet" id="reset-all">Reset all settings</button>
+          <button type="submit" class="btn-primary" id="close-settings">Done</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <noscript>
+      <p style="padding: 24px; font-family: monospace">Dino Run 3D needs JavaScript enabled.</p>
+    </noscript>
+
+    <!-- Built from phase2/src by `npm run build` (Three.js is bundled inline, no modules needed) -->
+    <script src="game.js"></script>
+  </body>
+</html>

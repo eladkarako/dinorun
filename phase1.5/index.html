@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="offline">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Dino Runner — Accessible edition (Phase 1.5)</title>
+    <meta
+      name="description"
+      content="The Chrome offline Dino game with deep accessibility fixes: remappable keys, live announcements, audio obstacle cues, reduced motion, high contrast, practice mode, pause and on-screen buttons."
+    />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/app.js" defer></script>
+    <script src="js/game.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#game">Skip to the game</a>
+
+    <div class="page">
+      <header class="page-header">
+        <p class="eyebrow">Chrome offline runner · Phase 1.5 · Accessible edition</p>
+        <h1>Dino Runner</h1>
+        <p class="lede">
+          The same little Chrome runner, rebuilt around accessibility: remappable keys, spoken game
+          events, obstacle audio cues, reduced motion, high contrast, practice mode and real
+          buttons. Plain HTML, CSS, JS, PNG and Ogg files — no base64 blobs.
+        </p>
+        <nav class="phase-nav" aria-label="Phases">
+          <a href="../index.html">All phases</a>
+          <a href="../phase1/index.html">Phase 1 · Original 2D</a>
+          <a href="../phase2/index.html">Phase 2 · 3D remake</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="game-card" id="game-card" data-state="idle" aria-labelledby="game-heading">
+          <h2 id="game-heading" class="visually-hidden">Dino game</h2>
+
+          <div class="game-topbar">
+            <p class="prompt" id="status-text">Press <kbd>Space</kbd> to play</p>
+            <p class="tag"><span class="dot" aria-hidden="true"></span>local · offline</p>
+          </div>
+
+          <div class="game-stage">
+            <!-- Runner.initializeInstance() mounts the canvas inside this element. -->
+            <div class="interstitial-wrapper" id="game"></div>
+          </div>
+
+          <div class="touch-controls" id="touch-controls" role="group" aria-label="On-screen game buttons">
+            <button type="button" class="touch-btn" id="touch-jump">
+              <span class="touch-label">Jump</span>
+              <span class="touch-key" id="touch-jump-key">Space</span>
+            </button>
+            <button type="button" class="touch-btn" id="touch-duck">
+              <span class="touch-label">Duck</span>
+              <span class="touch-key" id="touch-duck-key">↓</span>
+            </button>
+          </div>
+
+          <div class="toolbar" role="group" aria-label="Game menu">
+            <button type="button" class="btn" id="pause-button" disabled>Pause</button>
+            <button type="button" class="btn" id="restart-button" disabled>Restart</button>
+            <button
+              type="button"
+              class="btn"
+              id="open-settings"
+              aria-haspopup="dialog"
+              aria-controls="settings-dialog"
+            >
+              Settings
+            </button>
+          </div>
+
+          <p class="sr-only" id="game-instructions">
+            Dino Runner game area. Press the Jump key to start and to jump. Press and hold the Duck
+            key to duck, or use the Duck button. Pause and Restart are available as buttons after
+            the game. Settings lets you change keys, game speed, audio, motion and contrast. Game
+            events are announced in a live region.
+          </p>
+
+          <div class="game-help">
+            <h2 class="help-title" id="controls-title">Controls</h2>
+            <ul class="legend" aria-labelledby="controls-title">
+              <li>
+                <span class="keys" id="legend-jump"><kbd>Space</kbd><kbd>↑</kbd></span>
+                <span>Jump / start</span>
+              </li>
+              <li>
+                <span class="keys" id="legend-duck"><kbd>↓</kbd></span>
+                <span>Duck / drop faster</span>
+              </li>
+              <li>
+                <span class="keys" id="legend-pause"><kbd>P</kbd></span>
+                <span>Pause / resume</span>
+              </li>
+              <li>
+                <span class="keys" id="legend-restart"><kbd>Enter</kbd></span>
+                <span>Restart after a crash</span>
+              </li>
+            </ul>
+            <p class="hint">
+              Click the game area to start or jump. All controls can be changed in
+              <button type="button" class="link-button" id="open-settings-2" aria-haspopup="dialog">
+                Settings</button
+              >.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>
+          Based on <code>phase1/js/game.js</code> (extracted from Chrome's offline page). Game logic
+          © The Chromium Authors, BSD-3-Clause. Settings and high score stay in this browser.
+        </p>
+        <p><a href="../index.html">← All phases</a></p>
+      </footer>
+    </div>
+
+    <dialog
+      id="settings-dialog"
+      class="settings-dialog"
+      aria-labelledby="settings-title"
+      aria-describedby="settings-desc"
+    >
+      <form method="dialog" id="settings-form" class="settings-form">
+        <header class="dialog-header">
+          <h2 id="settings-title">Settings</h2>
+          <p id="settings-desc">Changes apply immediately and are saved in this browser.</p>
+        </header>
+
+        <div class="settings-body">
+          <fieldset>
+            <legend>Gameplay</legend>
+            <div class="field">
+              <label for="set-speed">Game speed</label>
+              <select id="set-speed">
+                <option value="normal">Normal — original Chrome speed</option>
+                <option value="slow">Slow — Chrome's slower mode</option>
+                <option value="gentle">Gentle — easiest, fewest obstacles</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-duck">Duck key behaviour</label>
+              <select id="set-duck">
+                <option value="hold">Hold to duck, release to stand</option>
+                <option value="toggle">Press once to duck, press again to stand</option>
+              </select>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="set-practice" />
+              <span>Practice mode — obstacles pass through you and the run never ends</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-autoresume" />
+              <span>
+                Resume automatically when the window regains focus (off: the game stays paused
+                until you resume)
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Display &amp; motion</legend>
+            <label class="check">
+              <input type="checkbox" id="set-reduced-motion" />
+              <span>Reduce motion — skip the intro animation and page transitions</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-contrast" />
+              <span>High contrast colours and thicker borders</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-reduce-flash" />
+              <span>
+                Reduce flashing — keep the page light when the game's night cycle starts
+              </span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-large-text" />
+              <span>Large text</span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Sound &amp; announcements</legend>
+            <label class="check">
+              <input type="checkbox" id="set-sound" />
+              <span>Sound effects</span>
+            </label>
+            <div class="field field-inline">
+              <label for="set-volume">Volume</label>
+              <input type="range" id="set-volume" min="0" max="100" step="5" value="70" />
+              <output for="set-volume" id="volume-output">70%</output>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="set-milestones" />
+              <span>Announce the score every 100 points</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="set-cues" />
+              <span>
+                Obstacle audio cues — a high beep means jump, a low beep means duck (high-flying
+                pterodactyls stay silent)
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Buttons &amp; keys</legend>
+            <div class="field">
+              <label for="set-buttons">On-screen Jump and Duck buttons</label>
+              <select id="set-buttons">
+                <option value="auto">Auto — show on touch screens and narrow windows</option>
+                <option value="always">Always show</option>
+                <option value="off">Hide</option>
+              </select>
+            </div>
+
+            <div class="keymap" role="group" aria-labelledby="keymap-title">
+              <h3 id="keymap-title">Keyboard shortcuts</h3>
+              <p class="hint" id="keymap-hint">
+                Choose Change, then press the new key. Escape cancels. If the key is already in
+                use, the two actions swap keys.
+              </p>
+              <ul class="keymap-list">
+                <li>
+                  <span class="keymap-label">Jump / start</span>
+                  <span class="keys" id="binding-jump"></span>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    data-remap="jump"
+                    aria-describedby="keymap-hint"
+                  >
+                    Change jump key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Duck</span>
+                  <span class="keys" id="binding-duck"></span>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    data-remap="duck"
+                    aria-describedby="keymap-hint"
+                  >
+                    Change duck key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Pause / resume</span>
+                  <span class="keys" id="binding-pause"></span>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    data-remap="pause"
+                    aria-describedby="keymap-hint"
+                  >
+                    Change pause key
+                  </button>
+                </li>
+                <li>
+                  <span class="keymap-label">Restart</span>
+                  <span class="keys" id="binding-restart"></span>
+                  <button
+                    type="button"
+                    class="btn btn-small"
+                    data-remap="restart"
+                    aria-describedby="keymap-hint"
+                  >
+                    Change restart key
+                  </button>
+                </li>
+              </ul>
+              <button type="button" class="btn btn-small" id="reset-keys">
+                Reset keys to defaults
+              </button>
+            </div>
+          </fieldset>
+        </div>
+
+        <footer class="dialog-footer">
+          <button type="button" class="btn btn-quiet" id="reset-all">Reset all settings</button>
+          <button type="submit" class="btn btn-primary" id="close-settings">Done</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Live regions: the visual status line above is not live, so nothing is announced twice. -->
+    <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
+    <div class="sr-only" id="sr-alert" role="alert" aria-atomic="true"></div>
+
+    <!-- Sprite sheets the runner draws from (hidden; decoded into real PNG files). -->
+    <div id="offline-resources" hidden>
+      <img id="offline-resources-1x" src="assets/offline-sprite-1x.png" alt="" />
+      <img id="offline-resources-2x" src="assets/offline-sprite-2x.png" alt="" />
+    </div>
+  </body>
+</html>

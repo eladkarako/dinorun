@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dino Game - Original 2D, Accessible 2D &amp; 3D remake</title>
+    <meta
+      name="description"
+      content="Chrome's offline dino runner in three versions: the original 2D game extracted from the page, a deeply accessible 2D rewrite, and a 3D remake built with Three.js."
+    />
+    <link rel="icon" type="image/png" href="phase1/assets/favicon.png" />
+    <style>
+      :root {
+        --ink: #2f2f2f;
+        --ink-soft: #625f59;
+        --paper: #f4f2ec;
+        --card: #fbfaf6;
+        --line: #d8d4c8;
+        --accent: #94560a;
+        --focus: #1a4fd6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Courier New", Courier, monospace;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 18px 28px;
+      }
+      header {
+        text-align: center;
+        width: 100%;
+        max-width: 820px;
+      }
+      main {
+        width: 100%;
+        max-width: 1140px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(26px, 5vw, 44px);
+        letter-spacing: 0.06em;
+        line-height: 1.1;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      header p {
+        margin: 0 auto;
+        max-width: 660px;
+        color: var(--ink-soft);
+        line-height: 1.55;
+        font-size: 15px;
+      }
+      .cards {
+        width: 100%;
+        max-width: 1140px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 22px;
+        margin: 34px 0 26px;
+        padding: 0;
+        list-style: none;
+      }
+      .cards li {
+        display: flex;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        border: 3px solid var(--ink);
+        background: var(--card);
+        box-shadow: 7px 7px 0 rgba(83, 83, 83, 0.22);
+        text-decoration: none;
+        color: inherit;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+      .card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 10px 10px 0 rgba(83, 83, 83, 0.28);
+      }
+      .card:focus-visible {
+        outline: 4px solid var(--focus);
+        outline-offset: 4px;
+        transform: translate(-2px, -2px);
+        box-shadow: 10px 10px 0 rgba(83, 83, 83, 0.28);
+      }
+      .thumb-wrap {
+        aspect-ratio: 16 / 10;
+        width: 100%;
+        overflow: hidden;
+        border-bottom: 3px solid var(--ink);
+        background: #e9e5dc;
+      }
+      .thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      /* the 2D games sit small in the middle of their 1280x800 page shot: crop in */
+      .thumb.zoom {
+        transform: scale(1.45);
+        transform-origin: 50% 44%;
+      }
+      /* phase 1.5 is a full page shot: frame the heading + accessible game panel */
+      .thumb.zoom-access {
+        transform: scale(1.24);
+        transform-origin: 50% 46%;
+      }
+      .body {
+        padding: 18px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: var(--accent);
+      }
+      h2 {
+        margin: 0;
+        font-size: 21px;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+      }
+      .body p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        flex: 1;
+      }
+      code {
+        font-family: inherit;
+        color: var(--ink);
+        background: #ece8dd;
+        padding: 0 2px;
+      }
+      .cta {
+        margin-top: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .card:hover .cta,
+      .card:focus-visible .cta {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: auto;
+        padding-top: 26px;
+        width: 100%;
+        font-size: 12px;
+        color: var(--ink-soft);
+        text-align: center;
+        line-height: 1.6;
+        max-width: 760px;
+      }
+      footer code {
+        color: var(--ink);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .card:hover,
+        .card:focus-visible {
+          transition: none;
+          transform: none;
+        }
+      }
+      @media (forced-colors: active) {
+        .card:focus-visible {
+          outline-color: Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>DINO GAME <span>3 WAYS</span></h1>
+      <p>
+        Chrome's offline T-Rex runner, freed from the browser: the original game extracted into plain files, a deeply
+        accessible 2D rewrite, and a ground-up 3D remake with three over-the-shoulder cameras.
+      </p>
+    </header>
+
+    <main>
+      <ul class="cards">
+        <li>
+          <a class="card" href="phase2/index.html">
+            <div class="thumb-wrap">
+              <img
+                class="thumb"
+                src="docs/screenshots/phase2-camera-chase.png"
+                alt="Dino Run 3D gameplay: voxel dino on three desert roads with cacti ahead"
+              />
+            </div>
+            <div class="body">
+              <span class="tag">PHASE 2 - THREE.JS</span>
+              <h2>Dino Run 3D</h2>
+              <p>
+                A ground-up 3D remake: run down three desert roads, switch lanes with A/D, jump cacti and pterodactyls,
+                duck under low flyers, and cycle three over-the-shoulder cameras. Includes remappable keys, spoken
+                events, obstacle audio cues, practice mode, high contrast and reduced motion.
+              </p>
+              <span class="cta">PLAY 3D &rarr;</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="phase1.5/index.html">
+            <div class="thumb-wrap">
+              <img
+                class="thumb zoom-access"
+                src="docs/screenshots/phase1.5-running.png"
+                alt="Accessible 2D Dino Runner with jump and duck buttons, a status bar and control hints"
+              />
+            </div>
+            <div class="body">
+              <span class="tag">PHASE 1.5 - ACCESSIBLE 2D</span>
+              <h2>Dino Runner: Accessible Edition</h2>
+              <p>
+                The original 2D runner rebuilt around deep accessibility: remappable keys, screen-reader announcements,
+                obstacle audio cues, reduced motion, reduce flashing, high contrast, practice mode, adjustable speed
+                and real on-screen buttons.
+              </p>
+              <span class="cta">PLAY ACCESSIBLE 2D &rarr;</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="phase1/index.html">
+            <div class="thumb-wrap">
+              <img class="thumb zoom" src="docs/screenshots/phase1-running.png" alt="Original 2D Chrome dino running game" />
+            </div>
+            <div class="body">
+              <span class="tag">PHASE 1 - ORIGINAL</span>
+              <h2>Chrome Dino (2D)</h2>
+              <p>
+                The exact offline runner from <code>original.html</code>, lifted out with its sprite sheets and sounds
+                as real files. Space to jump, ArrowDown to duck, Enter to restart, high score saved locally.
+              </p>
+              <span class="cta">PLAY ORIGINAL 2D &rarr;</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      All three pages work straight from disk (<code>file://</code>), through <code>npm run serve</code>, and as a
+      static upload to GitHub Pages (relative paths, no build step).<br />
+      Art and sounds originate from Chrome's offline dino; 3D remake built with Three.js (MIT).
+    </footer>
+  </body>
+</html>

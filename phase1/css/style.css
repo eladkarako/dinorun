@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Dino Runner — Phase 1 (standalone original game)
+   --------------------------------------------------------------------------
+   The page is deliberately monochrome, like the game. During the runner's
+   700 m night cycle it puts `.inverted` on <html>; the CSS filter below flips
+   the whole page (game included) to a dark palette with a 1.5 s ease, which is
+   exactly how Chrome's offline page did it.
+   ========================================================================== */
+
+:root {
+  --ink: #535353;
+  --ink-soft: #7d7d7d;
+  --ink-faint: #a9a9a9;
+  --paper: #ffffff;
+  --stage: #f7f7f7;
+  --line: #e7e7e7;
+  --accent: #4285f4;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--paper);
+}
+
+/* The night cycle flips the whole page, just like Chrome's offline page. */
+html.offline {
+  transition:
+    filter 1.5s cubic-bezier(0.65, 0.05, 0.36, 1),
+    background-color 1.5s cubic-bezier(0.65, 0.05, 0.36, 1);
+  will-change: filter;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 44px 20px 40px;
+  display: flex;
+  justify-content: center;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.offline.inverted {
+  background-color: #fff;
+  filter: invert(1);
+}
+
+html.offline.inverted body {
+  background-color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Page chrome
+   -------------------------------------------------------------------------- */
+
+.page {
+  width: 100%;
+  max-width: 700px;
+}
+
+.page-header {
+  margin-bottom: 26px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.lede {
+  margin: 12px 0 0;
+  max-width: 56ch;
+  font-size: 15.5px;
+  color: var(--ink-soft);
+}
+
+.game-card {
+  margin: 0;
+  padding: 16px 18px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -34px rgba(0, 0, 0, 0.35);
+}
+
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 12px;
+}
+
+.prompt {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+}
+
+.game-card[data-state="running"] .prompt {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.game-card[data-state="crashed"] .prompt {
+  color: var(--ink);
+}
+
+.prompt .pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+.tag {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.tag .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.55;
+}
+
+.game-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--stage);
+  border: 1px solid #efefef;
+  border-radius: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Runner mount point + canvas (adapted from Chrome's offline page CSS)
+   -------------------------------------------------------------------------- */
+
+.interstitial-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 150px;
+  margin: 0 auto;
+  /* Padding must stay 0: Runner.adjustDimensions() subtracts it from offsetWidth. */
+  padding: 0;
+}
+
+.runner-container {
+  direction: ltr;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 150px;
+  max-width: 600px;
+  overflow: hidden;
+}
+
+.runner-container:focus {
+  outline: none;
+}
+
+.runner-container:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.runner-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 150px;
+  max-width: 600px;
+  opacity: 1;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* Mobile touch catcher created by the runner on first touch. */
+.controller {
+  height: 100vh;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100vw;
+  z-index: 9;
+}
+
+.offline-runner-live-region {
+  bottom: 0;
+  clip-path: polygon(0 0, 0 0, 0 0);
+  color: var(--stage);
+  display: block;
+  font-size: 6px;
+  overflow: hidden;
+  position: absolute;
+  text-align: center;
+  user-select: none;
+}
+
+#offline-resources {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Controls legend + footer
+   -------------------------------------------------------------------------- */
+
+.legend {
+  margin: 14px 2px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.legend span + span {
+  margin-left: 0;
+}
+
+kbd,
+.mouse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #d6d6d6;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+.game-card .prompt kbd {
+  height: 22px;
+  font-size: 11px;
+  background: var(--stage);
+}
+
+.page-footer {
+  margin-top: 22px;
+  padding: 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.page-footer a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #cfcfcf;
+}
+
+.page-footer a:hover {
+  border-bottom-color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 28px 12px 30px;
+  }
+
+  .game-card {
+    padding: 12px 10px 12px;
+    border-radius: 14px;
+  }
+
+  .game-topbar {
+    padding: 2px 4px 10px;
+  }
+
+  .tag {
+    display: none;
+  }
+
+  .legend {
+    gap: 8px 14px;
+  }
+}
